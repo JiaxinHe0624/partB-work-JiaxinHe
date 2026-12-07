@@ -245,8 +245,19 @@ public sealed class RecipeManager : IRecipeManager
             .ToList();
     }
 
-    public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByIngredient.");
+    public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
+    {
+        if (searchText is null)
+        {
+            return new List<Recipe>();
+        }
+
+        return _byId.Values
+            .Where(recipe => recipe.Ingredients is not null
+                && recipe.Ingredients.Any(ingredient => !string.IsNullOrEmpty(ingredient)
+                    && ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+    }
 
     public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count) =>
         throw new NotImplementedException("Part B: implement GetHighestProteinRecipes.");
