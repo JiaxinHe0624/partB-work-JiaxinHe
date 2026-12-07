@@ -259,8 +259,19 @@ public sealed class RecipeManager : IRecipeManager
             .ToList();
     }
 
-    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count) =>
-        throw new NotImplementedException("Part B: implement GetHighestProteinRecipes.");
+    public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count)
+    {
+        if (count <= 0)
+        {
+            return new List<Recipe>();
+        }
+
+        return _byId.Values
+            .Where(recipe => recipe.Nutrition?.ProteinG is not null)
+            .OrderByDescending(recipe => recipe.Nutrition!.ProteinG!.Value)
+            .Take(count)
+            .ToList();
+    }
 
     public bool AddSavedRecipe(int recipeId)
     {
