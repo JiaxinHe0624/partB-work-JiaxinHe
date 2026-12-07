@@ -16,6 +16,7 @@ public sealed class RecipeManager : IRecipeManager
     private readonly Stack<int> _lastRemoved;
     private readonly Queue<string> _steps;
     private readonly HashSet<int> _saved;
+
     public RecipeManager(IEnumerable<Recipe> recipes)
     {
         if (recipes is null)
@@ -231,8 +232,18 @@ public sealed class RecipeManager : IRecipeManager
         return _steps.Dequeue();
     }
 
-    public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByTitle.");
+    public IReadOnlyList<Recipe> SearchByTitle(string searchText)
+    {
+        if (searchText is null)
+        {
+            return new List<Recipe>();
+        }
+
+        return _byId.Values
+            .Where(recipe => !string.IsNullOrEmpty(recipe.Title)
+                && recipe.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
 
     public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
         throw new NotImplementedException("Part B: implement SearchByIngredient.");
@@ -242,10 +253,11 @@ public sealed class RecipeManager : IRecipeManager
 
     public bool AddSavedRecipe(int recipeId)
     {
-        if(FindRecipe(recipeId) is null)
+        if (FindRecipe(recipeId) is null)
         {
             return false;
         }
+
         return _saved.Add(recipeId);
     }
 
@@ -258,7 +270,7 @@ public sealed class RecipeManager : IRecipeManager
     {
         return _saved.Contains(recipeId);
     }
-    
+
     public IReadOnlyList<int> GetSavedRecipes()
     {
         return new List<int>(_saved);
